@@ -89,7 +89,7 @@ Ou depuis le Terminal : `gh secret set INSTAGRAM_TOKEN` (puis collez la valeur).
 
 Dans l’onglet **Actions** du dépôt :
 
-1. **Renouveler le jeton Instagram → Run workflow** : doit finir en vert avec « Jeton valable pour @artistesduciel ».
+1. **Renouveler le jeton Instagram → Run workflow** : doit finir en vert avec « Jeton valable pour @artistesduciel » (le premier jour, le journal dit que le renouvellement n’est possible qu’après 24 heures : c’est normal, il se fera tout seul lundi).
 2. **Planifier la semaine → Run workflow** : vous recevez l’e-mail de la semaine.
 3. Si l’aperçu vous plaît, il n’y a plus rien à faire : la première publication part au prochain créneau.
 

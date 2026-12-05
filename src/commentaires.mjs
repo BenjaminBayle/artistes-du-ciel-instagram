@@ -146,6 +146,10 @@ async function principal() {
 }
 
 try {
+  if (!(await import("./jeton.mjs")).jetonPresent()) {
+    journal("Pas encore de jeton Instagram (secret INSTAGRAM_TOKEN) : rien à lire.");
+    process.exit(0);
+  }
   await principal();
 } catch (e) {
   journal("ÉCHEC :", e.stack || e.message);

@@ -14,6 +14,7 @@ import { lireCatalogue } from "./catalogue.mjs";
 import { lirePlan, fichierPlan, planifier, historique } from "./plan.mjs";
 import { rendreJour } from "./rendu/rendu.mjs";
 import { envoyer, paragraphe, titre, lien } from "./courriel.mjs";
+import { jetonPresent } from "./jeton.mjs";
 
 const args = process.argv.slice(2);
 const valeur = (nom) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : null; };
@@ -31,6 +32,7 @@ async function rendu() {
   const creneau = valeur("--creneau") || (heureParis() < 13 ? "matin" : "soir");
   const rien = (raison) => { journal(`Rien à publier (${creneau} du ${date}) : ${raison}.`); sortie("a_publier", "0"); };
   if (cfg.pause) return rien("l’automatisation est en pause (config.json)");
+  if (!jetonPresent()) return rien("pas encore de jeton Instagram (secret INSTAGRAM_TOKEN, voir le LISEZ-MOI)");
   if (creneau === "matin" && !cfg.storyDuMatin) return rien("pas de story du matin (config.json)");
   let plan = lirePlan(date);
   if (!plan) {

@@ -42,6 +42,9 @@ function ecrireFichier(valeur) {
   return true;
 }
 
+/** Whether the automation is connected to Instagram yet (the INSTAGRAM_TOKEN secret is set). */
+export const jetonPresent = () => Boolean((process.env.INSTAGRAM_TOKEN || "").trim());
+
 /**
  * The token to use: the renewed one, unless the INSTAGRAM_TOKEN secret was replaced since
  * (a new token pasted by hand always wins).
@@ -68,7 +71,22 @@ export async function renouveler() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  if (process.argv.includes("--renouveler")) await renouveler();
+  if (!jetonPresent()) {
+    journal("Pas encore de jeton Instagram (secret INSTAGRAM_TOKEN) : rien à renouveler.");
+    process.exit(0);
+  }
+  if (process.argv.includes("--renouveler")) {
+    try {
+      await renouveler();
+    } catch (e) {
+      // A token less than a day old can't be renewed yet: only a weekly run that fails is worth an e-mail.
+      journal(`Renouvellement impossible pour l’instant : ${e.message}`);
+      if (process.env.GITHUB_EVENT_NAME === "schedule") {
+        const { envoyer, paragraphe } = await import("./courriel.mjs");
+        await envoyer({ sujet: "Instagram : le jeton n’a pas pu être renouvelé", html: paragraphe(`${e.message}\n\nS’il expire, plus rien ne sera publié : générez un nouveau jeton (LISEZ-MOI, étape 1) et remplacez le secret INSTAGRAM_TOKEN.`) });
+      }
+    }
+  }
   if (process.argv.includes("--verifier")) {
     const { compte } = await import("./instagram.mjs");
     const moi = await compte();

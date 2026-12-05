@@ -407,6 +407,12 @@ export async function planifier(dates, { remplacer = false, sansIA = false, cata
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
+  // On GitHub, nothing is planned before the account is connected (the week would go out
+  // with the simple texts made without Claude if the Claude key comes after).
+  if (process.env.GITHUB_ACTIONS && !(await import("./jeton.mjs")).jetonPresent()) {
+    journal("Pas encore de jeton Instagram (secret INSTAGRAM_TOKEN) : la semaine sera préparée une fois le compte branché.");
+    process.exit(0);
+  }
   const valeur = (nom) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : null; };
   const demain = ajouterJours(jourParis(), 1);
   const dates = valeur("--jours")?.split(",").map((s) => s.trim()) ?? Array.from({ length: 7 }, (_, k) => ajouterJours(demain, k));
