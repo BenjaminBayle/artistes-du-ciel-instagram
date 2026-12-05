@@ -1,0 +1,41 @@
+name: Planifier la semaine
+# Sunday 15 h UTC (16 h in Paris in winter): Claude prepares the next 7 days and the preview is e-mailed.
+on:
+  schedule:
+    - cron: "0 15 * * 0"
+  workflow_dispatch:
+    inputs:
+      jours:
+        description: "Jours à préparer (AAAA-MM-JJ séparés par des virgules), vide = les 7 prochains"
+        required: false
+      remplacer:
+        description: "Refaire aussi les jours déjà prévus (jamais ceux déjà publiés)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: planifier
+  cancel-in-progress: false
+jobs:
+  planifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      CLE_CHIFFREMENT: ${{ secrets.CLE_CHIFFREMENT }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      COURRIEL: ${{ secrets.COURRIEL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Préparer la semaine
+        run: node src/plan.mjs --courriel ${{ inputs.jours && format('--jours {0}', inputs.jours) || '' }} ${{ inputs.remplacer && '--remplacer' || '' }}
+      - name: Garder le planning
+        if: always()
+        run: bash outils/garder-etat.sh "Planning de la semaine"

@@ -1,0 +1,72 @@
+{
+  "pause": false,
+  "site": "https://artistesduciel.fr",
+  "compteInstagram": "artistesduciel",
+  "catalogue": {
+    "url": "https://rztjmixbaogcejddyhxh.supabase.co",
+    "clePublique": "sb_publishable_93KavugP_xI2ok79IqLVIg_wZ1YUVVt"
+  },
+  "semaine": {
+    "lundi": {
+      "format": "carrousel",
+      "theme": "atelier"
+    },
+    "mardi": {
+      "format": "reel",
+      "theme": "selection"
+    },
+    "mercredi": {
+      "format": "carrousel",
+      "theme": "cadeaux"
+    },
+    "jeudi": {
+      "format": "reel",
+      "theme": "atelier"
+    },
+    "vendredi": {
+      "format": "carrousel",
+      "theme": "saison"
+    },
+    "samedi": {
+      "format": "reel",
+      "theme": "selection"
+    },
+    "dimanche": {
+      "format": "carrousel",
+      "theme": "verset"
+    }
+  },
+  "storyApresPublication": true,
+  "storyDuMatin": true,
+  "commentaires": {
+    "repondre": true,
+    "masquerLeSpam": true,
+    "maxReponsesParPassage": 15,
+    "joursSuivis": 14
+  },
+  "musiqueDesReels": true,
+  "ateliersExclus": [
+    "gadjes",
+    "epouse-du-roi",
+    "tea-notes",
+    "nujah",
+    "yona",
+    "no-more",
+    "elohim-influence"
+  ],
+  "ateliersJamaisALaUne": [
+    "maison-maor"
+  ],
+  "ateliersJamaisEnCouverture": [
+    "une-maman-qui-ecrit",
+    "pepite-et-breloque",
+    "art-et-sens-ciel"
+  ],
+  "creationsExclues": [],
+  "joursSansRepeter": 21,
+  "expediteur": {
+    "nom": "Artistes du Ciel (automatique)",
+    "email": "bonjour@artistesduciel.fr"
+  },
+  "versionApi": "v27.0"
+}

@@ -1,0 +1,68 @@
+name: Publier
+# Morning: the story of the day. Evening: the carousel or Reel, then its story.
+# Times are in UTC: 7 h 15 and 17 h UTC are 8 h 15 and 18 h in Paris in winter (one hour later in summer).
+on:
+  schedule:
+    - cron: "15 7 * * *"
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+    inputs:
+      creneau:
+        description: "Quoi publier maintenant"
+        type: choice
+        options: [soir, matin]
+        default: soir
+      date:
+        description: "Jour (AAAA-MM-JJ), vide = aujourd’hui"
+        required: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: publier
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      CLE_CHIFFREMENT: ${{ secrets.CLE_CHIFFREMENT }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      COURRIEL: ${{ secrets.COURRIEL }}
+      CRENEAU: ${{ inputs.creneau || (github.event.schedule == '15 7 * * *' && 'matin' || 'soir') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Installer ffmpeg (Reels)
+        if: env.CRENEAU == 'soir'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Dessiner les images du jour
+        id: rendu
+        run: node src/publier.mjs --etape rendu --creneau "$CRENEAU" ${{ inputs.date && format('--date {0}', inputs.date) || '' }}
+      - if: steps.rendu.outputs.a_publier == '1'
+        uses: actions/configure-pages@v6
+      - if: steps.rendu.outputs.a_publier == '1'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+      - name: Mettre les images en ligne (GitHub Pages)
+        if: steps.rendu.outputs.a_publier == '1'
+        id: pages
+        uses: actions/deploy-pages@v5
+      - name: Publier sur Instagram
+        if: steps.rendu.outputs.a_publier == '1'
+        run: node src/publier.mjs --etape envoi --dossier "${{ steps.rendu.outputs.dossier }}"
+        env:
+          MEDIA_BASE: ${{ steps.pages.outputs.page_url }}
+      - name: Garder ce qui a été publié
+        if: always()
+        run: bash outils/garder-etat.sh "Publication ($CRENEAU)"

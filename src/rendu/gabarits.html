@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Playfair"; font-style: normal; font-weight: 600; src: url("../../assets/fonts/playfair-latin.woff2") format("woff2"); }
+@font-face { font-family: "Playfair"; font-style: italic; font-weight: 600; src: url("../../assets/fonts/playfair-italic-latin.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; src: url("../../assets/fonts/instrument-sans-latin.woff2") format("woff2"); }
+:root { --iv: #F7F4EE; --ink: #23251c; --gold: #DCB46B; --cream: #f7f6f2; --mu: #6b6457; --line: #e3ddd1; }
+html, body { margin: 0; background: var(--iv); }
+#s { position: relative; overflow: hidden; background: var(--iv); color: var(--ink); font-family: "Instrument Sans", sans-serif; }
+.abs { position: absolute; }
+.t { font-family: "Playfair", serif; font-weight: 600; font-feature-settings: "lnum"; letter-spacing: -0.01em; }
+.ey { font-family: "Playfair", serif; font-style: italic; font-weight: 600; }
+.ph { position: absolute; overflow: hidden; background: #ebe6dc; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 50%; }
+.pill { position: absolute; display: inline-flex; align-items: center; gap: 12px; background: var(--cream); color: var(--ink); border-radius: 999px; font: 600 28px/1 "Instrument Sans"; white-space: nowrap; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.zone { position: absolute; background: rgba(255, 0, 80, .35); outline: 3px solid #ff0050; z-index: 99; }
+</style>
+</head>
+<body>
+<div id="s"></div>
+<script>
+// Every picture of the automation, drawn from data (window.dessiner(spec)) and, for Reels,
+// one frame per instant (window.reel.preparer(spec), then window.reel.instant(t)).
+// Nothing that matters sits where Instagram draws its own buttons: ?zones=1 shows them.
+const S = document.getElementById("s");
+const NB = "\u00a0";
+const COULEURS = { olive: "#3d4628", bordeaux: "#6b1d2a" };
+const GOLD = "#DCB46B", CREAM = "#f7f6f2", INK = "#23251c", IV = "#F7F4EE";
+const FEED = { w: 1080, h: 1350 }, VERTICAL = { w: 1080, h: 1920 };
+const el = (p, tag, cls, style = {}, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; Object.assign(e.style, style); if (html) e.innerHTML = html; p.appendChild(e); return e; };
+const px = (v) => `${v}px`;
+// Emojis stay in captions, never on pictures (the servers that draw them have no emoji font).
+const esc = (s = "") => String(s).replace(/[\p{Extended_Pictographic}️‍]/gu, "").replace(/\s{2,}/g, " ").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const arrow = (c) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+const logo = (p, x, y, h, creme, centre = false) => {
+  const w = h * 2.954;
+  const d = el(p, "div", "abs", { left: px(centre ? x - w / 2 : x), top: px(y), height: px(h), width: px(w) }, creme ? window.LOGO_CREAM : window.LOGO_SVG);
+  const v = d.querySelector("svg"); v.setAttribute("width", String(w)); v.setAttribute("height", String(h)); v.style.display = "block"; return d;
+};
+/** The logo's window alone (its left part), as the page's one ornament. */
+const fenetre = (p, cx, y, h) => {
+  const w = h * 111 / 159.3;
+  const d = el(p, "div", "abs", { left: px(cx - w / 2), top: px(y), width: px(w), height: px(h), overflow: "hidden" }, window.LOGO_CREAM);
+  const v = d.querySelector("svg"); v.setAttribute("height", String(h)); v.setAttribute("width", String(h * 2.954)); v.style.display = "block"; return d;
+};
+const photo = (p, src, x, y, w, h, extra = {}) => { const d = el(p, "div", "ph", { left: px(x), top: px(y), width: px(w), height: px(h), ...extra }); el(d, "img", "").src = src; return d; };
+/** Shrinks a text until it fits its height. */
+const ajuster = (e, hauteur, min) => { let t = parseFloat(e.style.fontSize); while (e.scrollHeight > hauteur && t > min) { t -= 2; e.style.fontSize = px(t); } return e; };
+const titreHTML = (a, b) => `${esc(a)}${b ? `<br><i style="color:${GOLD}">${esc(b)}</i>` : ""}`;
+
+// ---------- still pictures ----------
+
+const DESSINS = {
+  /** First picture of a carousel: the words on the colour, the first creation below. */
+  couverture(s, d, A) {
+    s.style.background = IV;
+    el(s, "div", "abs", { left: 0, top: 0, width: "1080px", height: "440px", background: A });
+    logo(s, 64, 58, 46, true);
+    el(s, "div", "abs ey", { left: "64px", top: "152px", fontSize: "40px", color: GOLD, whiteSpace: "nowrap" }, esc(d.surtitre));
+    ajuster(el(s, "div", "abs t", { left: "64px", width: "952px", top: "206px", fontSize: "80px", lineHeight: "1.06", color: CREAM, maxHeight: "none" }, titreHTML(d.titre, d.titreItalique)), 200, 50);
+    photo(s, d.photo, 0, 440, 1080, 910);
+    el(s, "div", "pill", { left: "50%", transform: "translateX(-50%)", bottom: "56px", padding: "14px 16px 14px 26px" }, `Glissez<b style="width:40px;height:40px;border-radius:50%;background:${A};display:grid;place-items:center">${arrow(CREAM)}</b>`);
+  },
+  /** First picture of the Sunday carousel: the verse. */
+  verset(s, d, A) {
+    s.style.background = A; s.style.color = CREAM;
+    logo(s, 64, 58, 46, true);
+    // The eyebrow, the verse and its reference, as one block centred between the logo and « Glissez ».
+    const ey = el(s, "div", "abs ey", { left: 0, width: "1080px", textAlign: "center", fontSize: "42px", color: GOLD }, esc(d.surtitre));
+    const v = el(s, "div", "abs t", { left: "100px", width: "880px", textAlign: "center", fontSize: "76px", lineHeight: "1.18" }, `«${NB}${esc(d.verset.texte)}${NB}»`);
+    ajuster(v, 700, 38);
+    const ref = el(s, "div", "abs ey", { left: 0, width: "1080px", textAlign: "center", fontSize: "42px", color: GOLD }, esc(d.verset.ref));
+    const haut = 42 + 46 + v.scrollHeight + 44 + 42;
+    let y = Math.round(150 + (1050 - haut) / 2);
+    ey.style.top = px(y); y += 42 + 46;
+    v.style.top = px(y); y += v.scrollHeight + 44;
+    ref.style.top = px(y);
+    el(s, "div", "pill", { left: "50%", transform: "translateX(-50%)", bottom: "56px", padding: "14px 16px 14px 26px" }, `Glissez<b style="width:40px;height:40px;border-radius:50%;background:${A};display:grid;place-items:center">${arrow(CREAM)}</b>`);
+  },
+  /** One creation: its photo, square, then the atelier, the price and the name, above the last 150 px. */
+  creation(s, d, A) {
+    photo(s, d.photo, 48, 48, 984, 984, { borderRadius: "30px" });
+    if (d.pastille) el(s, "div", "pill", { left: "84px", top: "84px", padding: "14px 24px", color: A, border: `2px solid var(--line)` }, esc(d.pastille));
+    el(s, "div", "abs ey", { left: "64px", top: "1066px", width: "690px", fontSize: "34px", color: A, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, esc(d.atelier));
+    el(s, "div", "abs", { right: "64px", top: "1070px", font: "600 36px/1 'Instrument Sans'" }, esc(d.prix));
+    ajuster(el(s, "div", "abs t", { left: "64px", width: "952px", top: "1114px", fontSize: "46px", lineHeight: "1.12" }, esc(d.nom)), 104, 34);
+  },
+  /** Last picture: the invitation. */
+  fin(s, d, A) {
+    s.style.background = A; s.style.color = CREAM;
+    fenetre(s, 540, 250, 170);
+    ajuster(el(s, "div", "abs t", { left: "90px", width: "900px", top: "500px", textAlign: "center", fontSize: "80px", lineHeight: "1.1" }, `${esc(d.titre)} <i style="color:${GOLD}">${esc(d.titreItalique)}</i>`), 270, 50);
+    el(s, "div", "abs", { left: "110px", width: "860px", top: "800px", textAlign: "center", font: "400 38px/1.45 'Instrument Sans'", color: "rgba(247,246,242,.92)" }, esc(d.texte));
+    el(s, "div", "abs", { left: 0, width: "1080px", top: "1000px", textAlign: "center", font: "600 36px/1 'Instrument Sans'", color: GOLD }, "Lien en bio");
+    el(s, "div", "abs", { left: 0, width: "1080px", top: "1052px", textAlign: "center", font: "500 30px/1 'Instrument Sans'", color: "rgba(247,246,242,.8)" }, "artistesduciel.fr");
+  },
+  /** Story after the post: what is new, with its creations. */
+  annonce(s, d, A) {
+    s.style.background = A; s.style.color = CREAM;
+    el(s, "div", "abs ey", { left: "72px", top: "300px", fontSize: "46px", color: GOLD }, esc(d.surtitre));
+    ajuster(el(s, "div", "abs t", { left: "72px", width: "940px", top: "362px", fontSize: "92px", lineHeight: "1.06" }, titreHTML(d.titre, d.titreItalique)), 250, 56);
+    d.photos.slice(0, 6).forEach((src, k) => photo(s, src, 72 + (k % 3) * 316, 660 + Math.floor(k / 3) * 316, 304, 304, { borderRadius: "26px" }));
+    const rangs = Math.ceil(Math.min(d.photos.length, 6) / 3);
+    ajuster(el(s, "div", "abs", { left: "72px", width: "936px", top: px(660 + rangs * 316 + 24), fontSize: "40px", font: "400 40px/1.4 'Instrument Sans'", color: "rgba(247,246,242,.92)" }, esc(d.texte)), 170, 30);
+  },
+  /** Morning story: the creators' Advent calendar, or the creation of the day. */
+  matin(s, d, A) {
+    s.style.background = IV;
+    el(s, "div", "abs ey", { left: 0, width: "1080px", textAlign: "center", top: "280px", fontSize: "44px", color: A }, esc(d.surtitre));
+    let y = 360;
+    if (d.numero) {
+      const arche = el(s, "div", "abs t", { left: "460px", top: "350px", width: "160px", height: "196px", borderRadius: "80px 80px 8px 8px", background: A, color: CREAM, display: "grid", placeItems: "center", fontSize: "96px", lineHeight: "1", paddingTop: "18px", boxSizing: "border-box" }, String(d.numero));
+      el(arche, "div", "abs", { right: "26px", top: "34px", width: "22px", height: "22px", borderRadius: "11px 11px 2px 2px", background: GOLD });
+      y = 584;
+    }
+    const taille = d.numero ? 760 : 860;
+    const ph = photo(s, d.photo, (1080 - taille) / 2, y, taille, taille, { borderRadius: "36px" });
+    el(ph, "div", "pill", { right: "24px", bottom: "24px", padding: "14px 24px", color: INK }, esc(d.prix));
+    const ty = y + taille + 34;
+    el(s, "div", "abs ey", { left: "90px", width: "900px", textAlign: "center", top: px(ty), fontSize: "40px", color: A, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, esc(d.atelier));
+    ajuster(el(s, "div", "abs t", { left: "90px", width: "900px", textAlign: "center", top: px(ty + 56), fontSize: "50px", lineHeight: "1.12" }, esc(d.nom)), 1580 - ty - 56, 34);
+  },
+  /** Highlight cover: a fine circle and one pictogram (as the five already on the profile). */
+  une(s, d, A) {
+    s.style.background = A;
+    const c = el(s, "div", "abs", { left: "290px", top: "710px", width: "500px", height: "500px", borderRadius: "50%", border: "3px solid rgba(247,246,242,.35)", display: "grid", placeItems: "center", color: CREAM });
+    el(c, "div", "", {}, d.svg);
+  },
+};
+
+const ZONES = new URLSearchParams(location.search).get("zones") === "1";
+function zones(sz, kind) {
+  if (!ZONES) return;
+  if (kind === "feed") {
+    el(S, "div", "zone", { right: "33px", top: "33px", width: "125px", height: "72px" });
+    el(S, "div", "zone", { left: "33px", bottom: "33px", width: "80px", height: "80px" });
+    el(S, "div", "zone", { right: "33px", bottom: "33px", width: "80px", height: "80px" });
+  } else if (kind === "story") {
+    el(S, "div", "zone", { left: 0, top: 0, width: "1080px", height: "250px" });
+    el(S, "div", "zone", { left: 0, bottom: 0, width: "1080px", height: "340px" });
+  } else if (kind === "reel") {
+    el(S, "div", "zone", { left: 0, top: 0, width: "1080px", height: "220px" });
+    el(S, "div", "zone", { right: 0, top: "1100px", width: "150px", height: "600px" });
+    el(S, "div", "zone", { left: 0, bottom: 0, width: "1080px", height: "360px" });
+  }
+}
+
+window.dessiner = (spec) => {
+  const vertical = ["annonce", "matin", "une"].includes(spec.type);
+  const sz = vertical ? VERTICAL : FEED;
+  S.innerHTML = ""; S.removeAttribute("style"); S.style.width = px(sz.w); S.style.height = px(sz.h);
+  DESSINS[spec.type](S, spec, COULEURS[spec.couleur] || COULEURS.olive);
+  zones(sz, vertical ? "story" : "feed");
+  return sz;
+};
+
+// ---------- Reels: one frame per instant ----------
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const sortie = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const entre = (t, a, b) => sortie((t - a) / (b - a));
+const monter = (e, t, a, b, dy = 36) => { const k = entre(t, a, b); e.style.opacity = String(k); e.style.transform = `translateY(${(1 - k) * dy}px)`; };
+
+window.reel = {
+  duree: 0,
+  preparer(spec) {
+    const A = COULEURS[spec.couleur] || COULEURS.olive;
+    S.innerHTML = ""; S.removeAttribute("style"); S.style.width = "1080px"; S.style.height = "1920px";
+    const scenes = [];
+    const TA = 2.8, TB = 2.3, TC = 3.2, FONDU = 0.32;
+    // Opening: the title on the colour, three creations rising beneath.
+    {
+      const sc = el(S, "div", "scene", { background: A, color: CREAM });
+      const lg = logo(sc, 540, 330, 60, true, true);
+      const ey = el(sc, "div", "abs ey", { left: 0, width: "1080px", textAlign: "center", top: "580px", fontSize: "52px", color: GOLD }, esc(spec.surtitre));
+      const ti = ajuster(el(sc, "div", "abs t", { left: "70px", width: "940px", textAlign: "center", top: "656px", fontSize: "108px", lineHeight: "1.05" }, titreHTML(spec.titre, spec.titreItalique)), 340, 60);
+      const ph = spec.creations.slice(0, 3).map((c, k) => photo(sc, c.photo, 540 - 150 + (k - 1) * 320, 1040, 300, 300, { borderRadius: "30px" }));
+      scenes.push({ el: sc, debut: 0, fin: TA, anime: (t) => { lg.style.opacity = String(entre(t, 0, 0.5)); monter(ey, t, 0.15, 0.75); monter(ti, t, 0.3, 0.95, 44); ph.forEach((p, k) => monter(p, t, 0.6 + k * 0.14, 1.3 + k * 0.14, 60)); } });
+    }
+    // One scene per creation. From one creation to the next, the words and photo leave first
+    // (SORTIE), then the next ones rise: never two names on screen at once.
+    const SORTIE = 0.26;
+    let t0 = TA - FONDU;
+    spec.creations.forEach((c, k) => {
+      const premiere = k === 0, derniere = k === spec.creations.length - 1;
+      const sc = el(S, "div", "scene", { background: IV });
+      const ph = photo(sc, c.photo, 80, 290, 920, 920, { borderRadius: "40px" });
+      const img = ph.querySelector("img");
+      if (c.pastille) el(ph, "div", "pill", { left: "28px", top: "28px", padding: "14px 24px", color: A, border: "2px solid var(--line)" }, esc(c.pastille));
+      const at = el(sc, "div", "abs ey", { left: "80px", width: "840px", top: "1250px", fontSize: "46px", color: A, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, esc(c.atelier));
+      const no = ajuster(el(sc, "div", "abs t", { left: "80px", width: "840px", top: "1312px", fontSize: "62px", lineHeight: "1.1" }, esc(c.nom)), 140, 40);
+      const pr = el(sc, "div", "pill", { left: "80px", top: px(1312 + no.scrollHeight + 26), padding: "16px 30px", background: A, color: CREAM, fontSize: "40px" }, esc(c.prix));
+      const debut = t0;
+      scenes.push({ el: sc, debut, fin: debut + TB, anime: (t) => {
+        const l = t - debut;
+        // The first creation comes over the opening's colour; the others over the same ivory.
+        sc.style.opacity = premiere ? String(entre(l, 0, FONDU)) : "1";
+        const part = derniere ? 1 : 1 - entre(l, TB - SORTIE, TB);
+        const vient = premiere ? 1 : entre(l, 0, 0.4);
+        ph.style.opacity = String(Math.min(vient, part));
+        ph.style.transform = `translateY(${(1 - entre(l, 0, 0.5)) * 40 - (1 - part) * 24}px)`;
+        img.style.transform = `scale(${1.07 - 0.07 * clamp(l / TB)})`;
+        for (const [e, a, b, dy] of [[at, 0.15, 0.6, 36], [no, 0.22, 0.7, 36], [pr, 0.32, 0.8, 36]]) {
+          monter(e, l, a, b, dy);
+          e.style.opacity = String(Math.min(Number(e.style.opacity), part));
+        }
+      } });
+      t0 += derniere ? TB - FONDU : TB;
+    });
+    // Closing: the invitation.
+    {
+      const sc = el(S, "div", "scene", { background: A, color: CREAM });
+      const fe = fenetre(sc, 540, 400, 200);
+      const ti = ajuster(el(sc, "div", "abs t", { left: "90px", width: "900px", textAlign: "center", top: "690px", fontSize: "86px", lineHeight: "1.1" }, `${esc(spec.fin.titre)} <i style="color:${GOLD}">${esc(spec.fin.titreItalique)}</i>`), 290, 54);
+      const tx = el(sc, "div", "abs", { left: "120px", width: "840px", top: "1010px", textAlign: "center", font: "400 40px/1.45 'Instrument Sans'", color: "rgba(247,246,242,.92)" }, esc(spec.fin.texte));
+      const li = el(sc, "div", "abs", { left: 0, width: "1080px", top: "1200px", textAlign: "center", font: "600 46px/1 'Instrument Sans'", color: GOLD }, "Lien en bio");
+      const si = el(sc, "div", "abs", { left: 0, width: "1080px", top: "1268px", textAlign: "center", font: "500 36px/1 'Instrument Sans'", color: "rgba(247,246,242,.85)" }, "artistesduciel.fr");
+      const debut = t0;
+      scenes.push({ el: sc, debut, fin: debut + TC, anime: (t) => {
+        const l = t - debut;
+        sc.style.opacity = String(entre(l, 0, FONDU));
+        const k = entre(l, 0.1, 0.8); fe.style.opacity = String(k); fe.style.transform = `scale(${0.9 + 0.1 * k})`;
+        monter(ti, l, 0.3, 0.9, 44); monter(tx, l, 0.5, 1.1); monter(li, l, 0.7, 1.3); monter(si, l, 0.8, 1.4);
+      } });
+      t0 += TC;
+    }
+    this.scenes = scenes;
+    this.duree = Math.round(t0 * 30) / 30;
+    zones(VERTICAL, "reel");
+    return this.duree;
+  },
+  instant(t) {
+    for (const [i, sc] of this.scenes.entries()) {
+      const suivante = this.scenes[i + 1];
+      const visible = t >= sc.debut - 0.001 && !(suivante && t >= suivante.debut + 0.4);
+      sc.el.style.display = visible ? "block" : "none";
+      if (visible) sc.anime(t);
+    }
+  },
+};
+
+window.pret = async () => {
+  await document.fonts.ready;
+  await Promise.all([...S.querySelectorAll("img")].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+};
+</script>
+</body>
+</html>

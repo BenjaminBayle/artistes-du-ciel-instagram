@@ -1,0 +1,20 @@
+{
+  "name": "artistes-du-ciel-instagram",
+  "private": true,
+  "type": "module",
+  "description": "Publication automatique sur Instagram pour Artistes du Ciel : planning de la semaine, carrousels, Reels, stories et réponses aux commentaires.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "planifier": "node src/plan.mjs",
+    "apercu": "node outils/apercu.mjs",
+    "commentaires": "node src/commentaires.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.35.6"
+  }
+}

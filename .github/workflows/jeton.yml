@@ -1,0 +1,32 @@
+name: Renouveler le jeton Instagram
+# Every Monday: the token lasts 60 days, each renewal gives 60 more.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jeton
+  cancel-in-progress: false
+jobs:
+  jeton:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      CLE_CHIFFREMENT: ${{ secrets.CLE_CHIFFREMENT }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      COURRIEL: ${{ secrets.COURRIEL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node src/jeton.mjs --renouveler --verifier
+      - name: Garder le jeton (chiffré)
+        if: always()
+        run: bash outils/garder-etat.sh "Jeton Instagram renouvelé"
