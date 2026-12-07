@@ -1,0 +1,33 @@
+name: Essai du rendu (sans publier)
+# Draws one day (a carousel or a Reel, its stories) with simple texts, without Claude and
+# without Instagram, and offers the pictures to download: nothing is published or kept.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Jour à dessiner (AAAA-MM-JJ) : un lundi, mercredi, vendredi ou dimanche donne un carrousel, les autres jours un Reel"
+        required: true
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Dessiner le jour
+        run: |
+          GITHUB_ACTIONS= node src/plan.mjs --jours "${{ inputs.date }}" --sans-ia --remplacer
+          node outils/apercu.mjs "${{ inputs.date }}"
+          ZONES=1 node outils/apercu.mjs "${{ inputs.date }}" --zones
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apercu-${{ inputs.date }}
+          path: apercu/
+          retention-days: 7
