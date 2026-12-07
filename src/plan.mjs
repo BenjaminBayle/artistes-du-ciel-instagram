@@ -129,6 +129,7 @@ async function choisirAvecClaude(demandes, permises, deja) {
   });
   const lignesRecentes = deja.recents.map((h) => `- ${h.date} : ${h.type} « ${h.titre || ""} » (${h.theme || ""})`);
   const moments = momentsAVenir(aujourdhui).map(([d, m]) => `- ${dateLisible(d)} ${d.slice(0, 4)} : ${m}`);
+  const chiffres = await performances();
 
   const consignes = `Nous sommes le ${dateLisible(aujourdhui)} ${aujourdhui.slice(0, 4)}. Prépare les publications Instagram de ces jours :
 ${lignesJours.join("\n")}
@@ -141,7 +142,7 @@ ${moments.join("\n") || "- (rien de particulier)"}
 
 Publié ces dernières semaines (varie les idées et les ateliers) :
 ${lignesRecentes.join("\n") || "- (rien encore)"}
-
+${chiffres ? `\nCe qu'ont donné les dernières publications du compte (la meilleure d'abord) : inspire-toi des formats, sujets et accroches qui ont le plus touché, évite ce qui n'a pas pris.\n${chiffres}\n` : ""}
 Consignes :
 - creations : exactement 6, dans l'ordre d'affichage. La première fait la couverture : prends une des plus belles, jamais d'un atelier « jamais en couverture ».
 - N'utilise pas une création marquée DÉJÀ MONTRÉE RÉCEMMENT, ni deux fois la même dans la semaine (story du matin comprise).
@@ -151,7 +152,8 @@ Consignes :
 - Thème « verset » : verset = une référence de la liste ci-dessous, recopiée exactement.
 - Pastille seulement si elle aide (l'âge d'un cadeau pour enfant, lu dans la description) ; sinon vide.
 - Les textes ne donnent jamais de prix : ils sont ajoutés depuis le site.
-- legende : 2 à 4 phrases courtes. Fin : « Lien en bio » ou « À retrouver sur artistesduciel.fr (lien en bio) ». Sans hashtag ni @.
+- L'ACCROCHE décide de tout : la couverture (surtitre + titre + titreItalique, ou la première seconde du Reel) et la première ligne de la légende doivent donner envie de glisser en moins d'une seconde. Ce qui marche : une promesse concrète et chiffrée (« Six cadeaux à moins de 20 € »), un public précis (« Pour une marraine », « Pour les ados »), une question qui parle au lecteur (« Vous cherchez un cadeau de baptême ? »), une vraie nouveauté (« Arrivé cette semaine »), un contraste honnête (« Fait main, pas en usine »). Jamais de titre vague (« Les créations du moment »), jamais de fausse urgence ni de racolage.
+- legende : la première ligne est l'accroche (90 caractères au plus, Instagram coupe après). Puis 1 à 3 phrases courtes, et une question simple qui invite à commenter quand elle est naturelle (« Laquelle offririez-vous ? »). Fin : « Lien en bio » ou « À retrouver sur artistesduciel.fr (lien en bio) ». Sans hashtag ni @.
 - story : annonce la publication du soir (« Nouveau post » ou « Nouvelle vidéo » est ajouté tout seul au-dessus).
 - matin : une création différente de celles du jour, avec une phrase courte. Pendant l'Avent, une création qui va bien avec Noël.
 
@@ -190,6 +192,21 @@ ${lignesCreations.join("\n")}`;
     journal("Contrôle des photos impossible, on continue :", e.message);
   }
   return { jours, codes, refus };
+}
+
+/** The last posts' figures, as lines for Claude (empty without a token or the statistics permission). */
+async function performances() {
+  if (!(await import("./jeton.mjs")).jetonPresent()) return "";
+  try {
+    const { chiffresRecents } = await import("./instagram.mjs");
+    const pct = (x) => (x === null ? "?" : `${(x * 100).toFixed(1)} %`);
+    return (await chiffresRecents(15))
+      .map((p) => `- ${p.date} ${p.format} « ${p.accroche} » : engagement ${pct(p.engagement)}, portée ${p.portee ?? "?"}, vues ${p.vues ?? "?"}, enregistrements ${p.enregistrements ?? "?"}, partages ${p.partages ?? "?"}`)
+      .join("\n");
+  } catch (e) {
+    journal("Chiffres des publications illisibles (autorisation « statistiques » du jeton ?) :", e.message);
+    return "";
+  }
 }
 
 // ---------- checking what was chosen ----------
@@ -303,7 +320,7 @@ function choisirSansIA(demande, permises, deja, utilisesSemaine) {
   } else {
     const recentes = libres.slice(0, 150);
     choix = varies(melanger(recentes));
-    textes = { surtitre: "Sélection", titre: "Les créations", titreItalique: "du moment", legende: "Quelques belles créations du moment, faites par des artistes et artisans chrétiens.\nÀ retrouver sur artistesduciel.fr, lien en bio." };
+    textes = { surtitre: "Fait main avec foi", titre: "Six créations", titreItalique: "qui parlent de Lui", legende: "Quelques belles créations du moment, faites par des artistes et artisans chrétiens.\nÀ retrouver sur artistesduciel.fr, lien en bio." };
   }
   if (choix.length < MINIMUM) return null;
   const iCouv = choix.findIndex((c) => !cfg.ateliersJamaisEnCouverture.includes(c.atelier.slug));

@@ -31,6 +31,7 @@ Thèmes possibles : `atelier`, `selection`, `cadeaux`, `saison`, `nouveautes`, `
 - Les ateliers aux visuels faits par IA sont exclus (`ateliersExclus`), Maison Maor n’est jamais « à la une », les photos trop petites ne font jamais la couverture.
 - Claude **regarde chaque photo** choisie et écarte : visuel qui semble fait par IA, montage au texte déformé, photo floue ou sombre, enfant reconnaissable, produit peu visible.
 - Une création n’est pas remontrée avant 21 jours ; un atelier n’est pas « à la une » deux fois en 60 jours.
+- Avant de préparer la semaine, Claude lit les chiffres des 15 derniers posts (engagement, enregistrements, partages) et reprend les formats et accroches qui ont le mieux marché ; une accroche vague ou racoleuse est refusée.
 - Pas plus de 5 hashtags, pas de prix inventé (les prix viennent du site), versets uniquement de la liste.
 - Rien n’est placé sous le compteur « 1/8 », le bouton d’identification ni le bouton du son.
 - Chaque créateur montré est identifié dans la légende (@ son compte, lu sur sa page du site).
@@ -55,8 +56,9 @@ Le compte @artistesduciel doit être un compte **professionnel** (c’est déjà
 1. Ouvrez https://developers.facebook.com/apps et connectez-vous avec votre compte Facebook.
 2. **Créer une app** → cas d’usage **« Gérer les messages et le contenu sur Instagram »** → type **Entreprise**. Nom : « Artistes du Ciel – publication ».
 3. Dans l’app : **Instagram → Configuration de l’API avec Instagram Business Login**.
-4. À la ligne « Générer des jetons d’accès », cliquez **Ajouter un compte**, connectez-vous à **@artistesduciel** et acceptez les autorisations (publier du contenu, gérer les commentaires).
-5. Cliquez **Générer un jeton** à côté de @artistesduciel, connectez-vous, **copiez le jeton** (une longue suite de lettres).
+4. À la ligne « Générer des jetons d’accès », cliquez **Ajouter un compte**, connectez-vous à **@artistesduciel** et acceptez **toutes** les autorisations : publier du contenu, gérer les commentaires, gérer les messages, statistiques (les statistiques servent à apprendre de vos meilleurs posts).
+5. Dans l’application Instagram : Paramètres → Messages et réponses aux stories → Outils connectés → **Autoriser l’accès aux messages** (pour voir vos messages privés dans l’Administration du site).
+6. Cliquez **Générer un jeton** à côté de @artistesduciel, connectez-vous, **copiez le jeton** (une longue suite de lettres). Recliquez **Générer un jeton** pour en avoir un second : le premier va dans GitHub (étape 4), le second dans l’Administration du site (Instagram → Connecter). Chacun se renouvelle tout seul.
 
 L’app peut rester en **mode développement** : elle ne sert qu’à votre propre compte. Le jeton dure 60 jours ; il est renouvelé automatiquement chaque lundi.
 
@@ -94,6 +96,15 @@ Dans l’onglet **Actions** du dépôt :
 3. Si l’aperçu vous plaît, il n’y a plus rien à faire : la première publication part au prochain créneau.
 
 ---
+
+## Le tableau de bord : Administration → Instagram (sur le site)
+
+Sur artistesduciel.fr, en super admin, l’onglet **Instagram** de l’Administration montre tout d’un coup :
+- **À faire maintenant** : commentaires et messages privés sans réponse, publication du jour, et ce qui attend sur le site (messages à l’équipe, candidatures, ateliers qui ne répondent pas à leurs acheteurs) ;
+- chaque commentaire et message privé en attente, avec une case pour répondre et **« Proposer toutes les réponses »** (Claude écrit, vous relisez, un clic envoie) ;
+- **« Ai-je bien répondu à tout le monde ? »** : Claude relit vos réponses et donne une liste de contrôle ;
+- les chiffres de chaque publication (portée, vues, partages, enregistrements, engagement) et **« Conseils et accroches »** ;
+- la semaine prévue ici, avec un lien pour modifier chaque jour.
 
 ## Au quotidien
 

@@ -125,6 +125,40 @@ export const repondre = (idCommentaire, message) => appel("POST", `/${idCommenta
 
 export const masquer = (idCommentaire) => appel("POST", `/${idCommentaire}`, { hide: "true" });
 
+/**
+ * The last posts with what they did (reach, interactions…), best first: the week's planning
+ * learns from them. Needs the token's « statistiques » permission (instagram_business_manage_insights).
+ */
+export async function chiffresRecents(limite = 15) {
+  const { id } = await compte();
+  const { data = [] } = await appel("GET", `/${id}/media`, { fields: "id,caption,timestamp,media_type,media_product_type,like_count,comments_count", limit: String(limite) });
+  const lus = [];
+  for (const m of data) {
+    let chiffres = {};
+    for (const metric of ["reach,likes,comments,shares,saved,total_interactions,views", "reach,likes,comments,shares,saved,total_interactions"]) {
+      try {
+        const r = await appel("GET", `/${m.id}/insights`, { metric }, { retenter: false });
+        for (const x of r.data || []) chiffres[x.name] = x.total_value?.value ?? x.values?.[0]?.value;
+        break;
+      } catch {
+        chiffres = {};
+      }
+    }
+    const interactions = chiffres.total_interactions ?? (m.like_count || 0) + (m.comments_count || 0) + (chiffres.shares || 0) + (chiffres.saved || 0);
+    lus.push({
+      date: m.timestamp.slice(0, 10),
+      format: m.media_product_type === "REELS" ? "Reel" : m.media_type === "CAROUSEL_ALBUM" ? "carrousel" : "photo",
+      accroche: (m.caption || "").split("\n").map((l) => l.trim()).find(Boolean)?.slice(0, 120) || "",
+      portee: chiffres.reach ?? null,
+      vues: chiffres.views ?? null,
+      enregistrements: chiffres.saved ?? null,
+      partages: chiffres.shares ?? null,
+      engagement: chiffres.reach ? interactions / chiffres.reach : null,
+    });
+  }
+  return lus.sort((a, b) => (b.engagement ?? -1) - (a.engagement ?? -1));
+}
+
 /** How many API posts are left for the last 24 hours (Instagram allows 100). */
 export async function quota() {
   const { id } = await compte();
