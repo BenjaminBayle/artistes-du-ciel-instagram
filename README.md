@@ -113,6 +113,7 @@ Sur artistesduciel.fr, en super admin, l’onglet **Instagram** de l’Administr
 - **Tout arrêter** : dans `config.json`, `"pause": true`.
 - **Publier tout de suite** : Actions → **Publier** → Run workflow (choisir `soir` ou `matin`).
 - **Refaire la semaine** : Actions → **Planifier la semaine** → cocher « Refaire aussi les jours déjà prévus ».
+- **Voir à quoi ressemblera un jour, sans rien publier** : Actions → **Essai du rendu (sans publier)** → Run workflow avec une date ; les images et la vidéo se téléchargent en bas de la page de l’essai (« Artifacts »).
 - **Voir un jour sur votre Mac avant qu’il parte** : `npm run apercu -- 2026-12-08` (les images arrivent dans `apercu/`). Avec `--zones`, les boutons d’Instagram sont dessinés en rose par-dessus.
 
 ## Réglages (`config.json`)
